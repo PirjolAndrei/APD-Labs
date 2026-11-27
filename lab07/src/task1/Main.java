@@ -19,7 +19,6 @@ public class Main {
         ArrayList<Integer> partialPath = new ArrayList<>();
         partialPath.add(0);
 
-        inQueue.incrementAndGet();
         executor.submit(new NodeRunnable(partialPath, 3, graph, executor, inQueue));
     }
 }

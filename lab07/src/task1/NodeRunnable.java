@@ -22,31 +22,33 @@ public class NodeRunnable implements Runnable {
 
     @Override
     public void run() {
-        if (partialPath.getLast() == destination) {
-            System.out.println(partialPath);
-            return;
-        }
-
-        int lastNodeInPath = partialPath.getLast();
-        for (int[] edges : graph) {
-            if (edges[0] == lastNodeInPath) {
-                if (partialPath.contains(edges[1])) {
-                    continue;
-                }
-
-                ArrayList<Integer> newPartialPath = new ArrayList<>(partialPath);
-
-                newPartialPath.add(edges[1]);
-
-                inQueue.incrementAndGet();
-                executor.submit(new NodeRunnable(newPartialPath, destination, graph, executor, inQueue));
+        try {
+            if (partialPath.getLast() == destination) {
+                System.out.println(partialPath);
+                return;
             }
-        }
 
-        inQueue.decrementAndGet();
+            int lastNodeInPath = partialPath.getLast();
+            for (int[] edges : graph) {
+                if (edges[0] == lastNodeInPath) {
+                    if (partialPath.contains(edges[1])) {
+                        continue;
+                    }
 
-        if (inQueue.get() == 0) {
-            executor.shutdown();
+                    ArrayList<Integer> newPartialPath = new ArrayList<>(partialPath);
+
+                    newPartialPath.add(edges[1]);
+
+                    inQueue.incrementAndGet();
+                    executor.submit(new NodeRunnable(newPartialPath, destination, graph, executor, inQueue));
+                }
+            }
+        } finally {
+            inQueue.decrementAndGet();
+
+            if (inQueue.get() == 0) {
+                executor.shutdown();
+            }
         }
     }
 }
