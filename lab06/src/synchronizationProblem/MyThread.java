@@ -1,0 +1,19 @@
+package synchronizationProblem;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class MyThread implements Runnable {
+	private final int id;
+	public static AtomicInteger value = new AtomicInteger(0);
+
+	public MyThread(int id) {
+		this.id = id;
+	}
+
+	@Override
+	public void run() {
+		for (int i = 0; i < Main.N; i++) {
+			value.addAndGet(3);
+		}
+	}
+}
