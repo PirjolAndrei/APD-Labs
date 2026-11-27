@@ -5,11 +5,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class NodeRunnable implements Runnable {
-    private ArrayList<Integer> partialPath;
-    private int destination;
-    private int[][] graph;
-    private ExecutorService executor;
-    private AtomicInteger inQueue;
+    private final ArrayList<Integer> partialPath;
+    private final int destination;
+    private final int[][] graph;
+    private final ExecutorService executor;
+    private final AtomicInteger inQueue;
 
     public NodeRunnable(ArrayList<Integer> partialPath, int destination, int[][] graph,
                         ExecutorService executor, AtomicInteger inQueue) {
