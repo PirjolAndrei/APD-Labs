@@ -22,16 +22,30 @@ int main (int argc, char *argv[])
     // How many numbers will be sent.
     int send_numbers = 10;
 
-    if (rank == 0) {
+    srand(0);
 
+    int random_value, random_tag;
+
+    if (rank == 0) {
         // Generate the random numbers.
         // Generate the random tags.
         // Sends the numbers with the tags to the second process.
+
+        for (int i = 0; i < send_numbers; i++) {
+            random_value = rand() % 1000;
+
+            random_tag = rand() % 10;
+
+            MPI_Send(&random_value, 1, MPI_INT, 1, random_tag, MPI_COMM_WORLD);
+        }
     } else {
 
         // Receives the information from the first process.
         // Prints the numbers with their corresponding tags.
+        MPI_Status status;
+        MPI_Recv(&random_value, 1, MPI_INT, 0, MPI_ANY_TAG, MPI_COMM_WORLD, &status);
 
+        printf("Process 1 received value [%d] and tag [%d]\n", random_value, status.MPI_TAG);
     }
 
     MPI_Finalize();
