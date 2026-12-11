@@ -12,10 +12,14 @@ int main (int argc, char *argv[])
     MPI_Comm_size(MPI_COMM_WORLD, &numtasks);
     MPI_Comm_rank(MPI_COMM_WORLD,&rank);
 
-    int rand_num;
+    srand(0);
+
+    int rand_num = rand() % 1000;
 
     // Root process generates a random number.
     // Broadcasts to all processes.
+
+    MPI_Bcast(&rand_num, 1, MPI_INT, 0, MPI_COMM_WORLD);
 
     printf("Process [%d], after broadcast %d.\n", rank, rand_num);
 
