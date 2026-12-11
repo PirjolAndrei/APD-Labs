@@ -1,6 +1,7 @@
 #include "mpi.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 #define ROOT 0
 
@@ -22,7 +23,7 @@ int main (int argc, char *argv[])
     // How many numbers will be sent.
     int send_numbers = 10;
 
-    srand(0);
+    srand(time(NULL));
 
     int random_value, random_tag;
 

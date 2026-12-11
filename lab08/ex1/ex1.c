@@ -1,6 +1,7 @@
 #include "mpi.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 int main (int argc, char *argv[])
 {
@@ -11,7 +12,7 @@ int main (int argc, char *argv[])
     MPI_Comm_rank(MPI_COMM_WORLD,&rank);
 
     int number_to_send;
-    srand(0);
+    srand(time(NULL));
 
     // First process starts the circle.
     if (rank == 0) {
