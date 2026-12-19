@@ -14,8 +14,17 @@ int main (int argc, char *argv[])
 
     int value = rank;
 
-    for (int i = 2; i <= procs; i *= 2) {
+    for (int step = 2; step <= procs; step *= 2) {
         // TODO
+
+        if (rank % step == 0) {
+            int curr_sum;
+            MPI_Recv(&curr_sum, 1, MPI_INT, rank + (step / 2), 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+
+            value += curr_sum;
+        } else if (rank % (step / 2) == 0) {
+            MPI_Send(&value, 1, MPI_INT, rank - (step / 2), 0, MPI_COMM_WORLD);
+        }
     }
 
     if (rank == MASTER) {
@@ -24,5 +33,6 @@ int main (int argc, char *argv[])
 
     MPI_Finalize();
 
+    return 0;
 }
 
