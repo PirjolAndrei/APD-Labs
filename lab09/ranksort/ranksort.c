@@ -40,9 +40,9 @@ int main(int argc, char * argv[]) {
 	int nProcesses;
 	MPI_Init(&argc, &argv);
 	int pos[N];
-	int sorted = 0;
 	int *v = (int*)malloc(sizeof(int)*N);
 	int *vQSort = (int*)malloc(sizeof(int)*N);
+	int *sorted = malloc(sizeof(int) * N);
 
 	for (i = 0; i < N; i++)
 		pos[i] = 0;
@@ -53,10 +53,30 @@ int main(int argc, char * argv[]) {
 
     if (rank == MASTER) {
         // generate random vector
+
+        srandom(42);
+
+        for (i = 0; i < N; i++) {
+            v[i] = random() % N + 1;
+        }
     }
 
     // send the vector to all processes
+	MPI_Bcast(v, N, MPI_INT, MASTER, MPI_COMM_WORLD);
 
+	int start = rank * N / nProcesses;
+    int end = (rank + 1) * N / nProcesses;
+
+    for (i = start; i < end; i++) {
+        pos[i] = 0;
+
+        for (j = 0; j < N; j++) {
+
+            if (v[i] > v[j] || (v[i] == v[j] && j < i)) {
+                pos[i]++;
+            }
+        }
+    }
 
 	if(rank == 0) {
 		// DO NOT MODIFY
@@ -69,8 +89,21 @@ int main(int argc, char * argv[]) {
 		qsort(vQSort, N, sizeof(int), cmp);
 
 		// sort the vector v
-		
         // recv the new pozitions
+		for (i = 1; i < nProcesses; i++) {
+            int recv_start = i * N / nProcesses;
+            int recv_end = (i + 1) * N / nProcesses;
+
+            MPI_Recv(&pos[recv_start], recv_end - recv_start, MPI_INT, i, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        }
+
+        for (i = 0; i < N; i++) {
+            sorted[pos[i]] = v[i];
+        }
+
+        for (i = 0; i < N; i++) {
+            v[i] = sorted[i];
+        }
 
 		displayVector(v);
 		compareVectors(v, vQSort);
@@ -78,6 +111,8 @@ int main(int argc, char * argv[]) {
 		
         // compute the positions
         // send the new positions to process MASTER
+
+		MPI_Send(&pos[start], end - start, MPI_INT, MASTER, 0,MPI_COMM_WORLD);
 	}
 
 	MPI_Finalize();
