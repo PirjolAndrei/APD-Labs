@@ -18,8 +18,14 @@ int main (int argc, char *argv[])
         value = 7;
     }
 
-    for (int i = 1; i < procs; i *= 2) {
+    for (int step = 1; step < procs; step *= 2) {
         // TODO
+
+        if (rank < step && rank + step < procs) {
+            MPI_Send(&value, 1, MPI_INT, rank + step, 0, MPI_COMM_WORLD);
+        } else if (rank >= step && rank < step * 2) {
+            MPI_Recv(&value, 1, MPI_INT, rank - step, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        }
     }
 
     printf("Process [%d] has value = %d\n", rank, value);
